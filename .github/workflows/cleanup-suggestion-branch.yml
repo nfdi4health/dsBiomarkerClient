@@ -1,0 +1,14 @@
+name: Cleanup Suggestion Branch
+
+# Deletes a bot-suggest/... or agent-suggest/... branch once its pull
+# request is merged or closed.
+on:
+  pull_request:
+    types: [closed]
+
+jobs:
+  cleanup:
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: nfdi4health/datashield-workflows/.github/workflows/cleanup-suggestion-branch.yml@v1
