@@ -1,7 +1,7 @@
 Package: dsIntestinalMicrobiomicsClient
 Type: Package
-Maintainer: <Florian.Schwarz@dife.de>
-Author: <Florian.Schwarz@dife.de>
+Authors@R: 
+    person("Florian", "Schwarz", email = "Florian.Schwarz@dife.de", role = c("aut", "cre"))
 Version: 1.0.0
 License: GPL-3
 Title: DataSHIELD client side functions for the dsIntestinalMicrobiomicsClient package
@@ -14,20 +14,15 @@ Imports:
   dsBaseClient(>= 6.3.0),
   DSI (>= 1.3.0),
   methods,
-  dplyr,
-  MatrixExtra,
-  DescTools(<= 0.99.52),
-  stringr,
-  S4Vectors
-RoxygenNote: 7.3.1
+  stats,
+  stringr
 Encoding: UTF-8
 Suggests: 
     testthat (>= 3.0.0),
     DSLite,
-    DSOpal,
     dsBase(>= 6.3.0),
-    remotes,
-    devtools,
+    withr,
     dsIntestinalMicrobiomics
-Remotes: datashield/dsBaseClient, datashield/dsBase, FlorianSchw/dsIntestinalMicrobiomics, cran/DescTools@0.99.50
+Remotes: nfdi4health/dsIntestinalMicrobiomics@dev
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

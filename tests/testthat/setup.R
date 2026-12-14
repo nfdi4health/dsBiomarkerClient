@@ -1,45 +1,114 @@
+# The tests run the client-side functions against DSLite servers that have the
+# server-side package dsIntestinalMicrobiomics, in this R session.
 
+server_available <- requireNamespace("DSLite", quietly = TRUE) &&
+  requireNamespace("dsBase", quietly = TRUE) &&
+  requireNamespace("dsIntestinalMicrobiomics", quietly = TRUE)
 
-#### Path important for testing and check
-#FullData <- as.data.frame(read.csv("tests/testthat/testsets/TestData_Microb.csv", sep = ",", dec = "."))
-FullData <- as.data.frame(read.csv("testsets/TestData_Microb.csv", sep = ",", dec = "."))
+skip_without_server <- function(){
+  testthat::skip_if_not(server_available, "DSLite, dsBase or dsIntestinalMicrobiomics is not installed")
+}
 
-#### Re-adjust unit type
-FullData$Sex <- as.factor(FullData$Sex)
-FullData$Education <- as.factor(FullData$Education)
-FullData$Hypertension <- as.factor(FullData$Hypertension)
-FullData$Eyes <- as.factor(FullData$Eyes)
-FullData$Children <- as.integer(FullData$Children)
+# Made-up microbiome data: reads of `n_taxa` taxa, of which a share is zero,
+# and three covariates. The reads depend on age and, for every second taxon,
+# on sex.
+make_microbiome_data <- function(seed, n = 150, n_taxa = 6, zero_share = 0.2){
+  set.seed(seed)
+  age <- round(stats::rnorm(n, 50, 10))
+  sex <- stats::rbinom(n, 1, 0.5)
+  bmi <- round(stats::rnorm(n, 26, 4), 1)
+  taxa <- sapply(seq_len(n_taxa), function(k){
+    counts <- round(exp(stats::rnorm(n, 4 + 0.02 * k * (age - 50) + 0.3 * (k %% 2) * sex, 1)))
+    counts[stats::runif(n) < zero_share] <- 0
+    counts
+  })
+  colnames(taxa) <- paste0("taxon", seq_len(n_taxa))
+  data.frame(taxa, age = age, sex = sex, bmi = bmi)
+}
 
-#### From here on specific cases could be made
-Data1 <- FullData[c(1:2000),]
-Data2 <- FullData[c(2001:4000),]
-Data3 <- FullData[c(4001:6000),]
-Data4 <- FullData[c(6001:8000),]
+# The columns of a result that don't depend on the run or the study's name.
+estimates_of <- function(result){
+  result <- result[, !colnames(result) %in% c("Time_min", "Analysis", "Valid_Observations"), drop = FALSE]
+  rownames(result) <- NULL
+  result
+}
 
+if(server_available){
 
-#### Defining the server-side data
-dslite.server <<- DSLite::newDSLiteServer(tables=list(Data1=Data1,
-                                                      Data2=Data2,
-                                                      Data3=Data3,
-                                                      Data4=Data4))
+  # The disclosure settings the server-side functions read, as a DataSHIELD
+  # server provides them.
+  withr::local_options(list(nfilter.tab = 3, nfilter.glm = 0.33), .local_envir = testthat::teardown_env())
 
+  #### Three studies with six taxa, and the three together as one study
+  Gen1 <- make_microbiome_data(seed = 1, n = 120)
+  Gen2 <- make_microbiome_data(seed = 2, n = 90)
+  Gen3 <- make_microbiome_data(seed = 3, n = 150)
+  GenAll <- rbind(Gen1, Gen2, Gen3)
 
+  #### A study in which one taxon has fewer non-zero values than a server allows
+  GenFew <- make_microbiome_data(seed = 4, n = 100)
+  GenFew$taxon6 <- c(12, 7, rep(0, 98))
 
-#### Defining the server-side packages
-dslite.server$config(DSLite::defaultDSConfiguration(include=c("dsBase", "dsIntestinalMicrobiomics")))
-dslite.server$profile()
+  #### Two studies with so many taxa that the regressions are split into partitions
+  Many1 <- make_microbiome_data(seed = 11, n = 130, n_taxa = 140)
+  Many2 <- make_microbiome_data(seed = 12, n = 110, n_taxa = 140)
+  ManyAll <- rbind(Many1, Many2)
 
-#### Building the 4 different DSLite Servers with the different datasets
-logindata.dslite.data <- data.frame(server = c("Server1", "Server2", "Server3", "Server4"),
-                                    url = c("dslite.server", "dslite.server", "dslite.server", "dslite.server"),
-                                    user = "",
-                                    password = "",
-                                    table = c("Data1", "Data2", "Data3", "Data4"),
-                                    options = "",
-                                    driver = c("DSLiteDriver", "DSLiteDriver", "DSLiteDriver", "DSLiteDriver"))
+  #### The made-up test data of the package: 200 rows per study
+  FullData <- utils::read.csv("testsets/TestData_Microb.csv", sep = ",", dec = ".")
+  FullData$Sex <- as.factor(FullData$Sex)
+  File1 <- FullData[1:200, ]
+  File2 <- FullData[201:400, ]
+  File3 <- FullData[401:600, ]
 
+  #### Defining the server-side data and packages
+  # DSLite looks the server up by its name in the global environment
+  dslite.server <<- DSLite::newDSLiteServer(tables = list(Gen1 = Gen1, Gen2 = Gen2, Gen3 = Gen3, GenAll = GenAll,
+                                                          GenFew = GenFew,
+                                                          Many1 = Many1, Many2 = Many2, ManyAll = ManyAll,
+                                                          File1 = File1, File2 = File2, File3 = File3))
+  dslite.server$config(DSLite::defaultDSConfiguration(include = c("dsBase", "dsIntestinalMicrobiomics")))
 
-#### Login to the 4 different DSLite Servers
-conns <<- DSI::datashield.login(logindata.dslite.data, assign=TRUE, symbol = "D")
+  # Logs in to one DSLite study per table and builds the SummarizedExperiment
+  # object "experiment" from the given columns.
+  login_dslite <- function(tables, taxa = paste0("taxon", 1:6), covariates = c("age", "sex", "bmi")){
 
+    logindata <- data.frame(server = paste0("Study", seq_along(tables)),
+                            url = "dslite.server",
+                            user = "",
+                            password = "",
+                            table = tables,
+                            options = "",
+                            driver = "DSLiteDriver")
+
+    conns <- DSI::datashield.login(logindata, assign = TRUE, symbol = "D")
+
+    dsBaseClient::ds.dataFrame(x = paste0("D$", taxa), newobj = "microbdata", stringsAsFactors = FALSE, datasources = conns)
+    dsBaseClient::ds.dataFrame(x = paste0("D$", covariates), newobj = "covdata", stringsAsFactors = FALSE, datasources = conns)
+    ds.summarizedExperiment(microbiomeData = "microbdata", covariateData = "covdata", newobj = "experiment", datasources = conns)
+
+    conns
+  }
+
+  conns <- suppressMessages(login_dslite(c("Gen1", "Gen2", "Gen3")))
+  conns_all <- suppressMessages(login_dslite("GenAll"))
+  conns_few <- suppressMessages(login_dslite(c("Gen1", "GenFew")))
+  conns_many <- suppressMessages(login_dslite(c("Many1", "Many2"), taxa = paste0("taxon", 1:140)))
+  conns_many_all <- suppressMessages(login_dslite("ManyAll", taxa = paste0("taxon", 1:140)))
+  conns_file <- suppressMessages(login_dslite(c("File1", "File2", "File3"),
+                                              taxa = c("P_ACTINOBACTERIA", "P_BACTEROIDETES", "P_FIRMICUTES", "P_VERRUCOMICROBIA"),
+                                              covariates = c("Age", "Sex", "Weight", "Height")))
+
+  # the server-side object of a study
+  server_object <- function(conns, name){
+    DSLite::getDSLiteData(conns, name)
+  }
+
+  withr::defer({
+    for (connections in list(conns, conns_all, conns_few, conns_many, conns_many_all, conns_file)){
+      DSI::datashield.logout(connections)
+    }
+    rm("dslite.server", envir = globalenv())
+  }, envir = testthat::teardown_env())
+
+}
