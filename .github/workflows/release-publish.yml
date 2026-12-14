@@ -19,3 +19,15 @@ jobs:
     secrets:
       app-client-id: ${{ secrets.APP_CLIENT_ID }}
       app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+  # After the release, the package as CRAN would get it. A dry run (builds
+  # the package and shows what would be sent, sends nothing, sets no tag)
+  # until the package is ready for CRAN.
+  cran:
+    needs: release
+    permissions:
+      contents: write   # the cran-<version> tag (not set in a dry run)
+    uses: nfdi4health/datashield-workflows/.github/workflows/cran-submit.yml@v1
+    with:
+      ref: main          # the commit with the release's version
+      dry-run: true
