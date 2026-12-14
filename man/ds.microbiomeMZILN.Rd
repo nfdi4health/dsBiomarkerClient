@@ -2,7 +2,7 @@
 % Please edit documentation in R/ds.microbiomeMZILN.R
 \name{ds.microbiomeMZILN}
 \alias{ds.microbiomeMZILN}
-\title{Computes the regression for microbiome analysis based on multivariate zero-inflated logistic normal model}
+\title{Associations of covariates with microbiome ratios (multivariate zero-inflated logistic normal model)}
 \usage{
 ds.microbiomeMZILN(
   SumExp = NULL,
@@ -21,46 +21,74 @@ ds.microbiomeMZILN(
 )
 }
 \arguments{
-\item{SumExp}{is a string character describing the SummarizedExperiment object}
+\item{SumExp}{a string character, the name of the server-side SummarizedExperiment object}
 
-\item{microbVar}{This takes a single or vector of microbiome variable names (e.g., taxa, OTU and ASV names) of interest. Default is "all" meaning all microbiome variables will be analyzed. If a subset of microbiome variables is specified, the output will only contain the specified variables, and p-value adjustment for multiple testing will only be applied to the subset.}
+\item{microbVar}{a single or a vector of microbiome variable names (e.g. taxa, OTU and ASV names) of interest.
+The default \code{NULL}, like "all", means that all microbiome variables are analyzed. If a subset is specified,
+the output only contains these variables, and the p-value adjustment for multiple testing is applied to the subset only.}
 
-\item{refTaxa}{vector of microbiome taxa or OTU or ASV names. Will be denominator(s) to the microbVar.}
+\item{refTaxa}{a single or a vector of microbiome variable names: the reference taxa, the denominators of the ratios.
+Must be given.}
 
-\item{allCov}{All covariates of interest for estimating and testing their associations with the targeted ratios. Default is 'NULL' meaning that all covariates in covData are of interest.}
+\item{allCov}{a single or a vector of covariate names whose associations with the ratios are estimated and tested.
+The default \code{NULL} means all covariates of the SummarizedExperiment object.}
 
-\item{sampleIDname}{is a string character for the sample ID variable.}
+\item{sampleIDname}{a string character, the name of the sample ID variable. Default \code{NULL}.}
 
-\item{adjust_method}{The adjusting method for p value adjustment. Default is "BY" for dependent FDR adjustment. It can take any adjustment method for the p.adjust function in R.}
+\item{adjust_method}{the method for the p-value adjustment. Default is "BY" for dependent FDR adjustment. It can take
+any adjustment method of \code{stats::p.adjust}. The adjustment is made per reference taxon and covariate.}
 
-\item{fdrRate}{The false discovery rate for identifying taxa/OTU/ASV associated with 'covariates'.}
+\item{fdrRate}{the false discovery rate for identifying microbiome variables associated with the covariates. Default 0.05.}
 
-\item{paraJobs}{If 'sequentialRun' is FALSE, this specifies the number of parallel jobs that will be registered to run the algorithm. If specified as NULL, it will automatically detect the cores to decide the number of parallel jobs.}
+\item{paraJobs}{the number of parallel jobs. Without effect at present: the server-side functions run sequentially.}
 
-\item{taxDropThresh}{The threshold of number of non-zero sequencing reads for each taxon to be dropped from the analysis. Default is 0 which means that taxon without any sequencing reads will be dropped from the analysis.}
+\item{taxDropThresh}{the threshold of the number of non-zero sequencing reads below which a taxon is dropped from the
+analysis. The default 0 means that taxa without any sequencing reads are dropped.}
 
-\item{standardize}{is a logical. If TRUE, the design matrix for X will be standardized in the analyses and the results. Default is FALSE.}
+\item{standardize}{a logical. If \code{TRUE}, the covariates are standardized in the analysis and the results. Default \code{FALSE}.}
 
-\item{verbose}{Whether the process message is printed out to the console. Default is TRUE.}
+\item{verbose}{a logical, whether progress messages are printed. Default \code{TRUE}.}
 
-\item{type}{multiple options are possible, such as split, combined, both}
+\item{type}{"split" for the estimates of every study, or "pooled" for one set of estimates over all studies. Default "split".}
 
-\item{datasources}{a list of \code{\link{DSConnection-class}} objects obtained after login}
+\item{datasources}{a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login.
+If the \code{datasources} argument is not specified, the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.}
 }
 \value{
-\code{ds.microbiomeMZILN} returns the outcome of the specified multivariate zero-inflated logistic normal model
+a data.frame with one row per microbiome variable, reference taxon and covariate (and, with \code{type = "split"},
+study): \code{Taxa}, \code{RefTaxa}, \code{Covariate}, \code{Estimate}, \code{Std.Error}, the 95 \% confidence limits
+\code{CI_lower} and \code{CI_upper}, \code{p.value_unadj}, \code{p.value_adj}, \code{FDR}, \code{Significance}
+(whether the adjusted p-value is below \code{fdrRate}), \code{Adjustment_Method}, \code{Analysis} (the name of the study,
+or "pooled") and \code{Time_min} (the duration of the analysis in minutes).
 }
 \description{
-This function is similar to the native R function from the IFAA package
+Estimates the associations of covariates with the abundance ratios of microbiome variables (taxa)
+to one or more reference taxa, with the multivariate zero-inflated logistic normal (MZILN) model. The function
+corresponds to \code{MZILN} of the R package IFAA.
 }
 \details{
-The function calls the server-side function \code{microbiomeMZILNDS} that computes the
-regression from a SummarizedExperiment object. SummarizedExperiment objects can be computed using the \code{ds.summarizedExperiment} function.
+The model is fitted on a SummarizedExperiment object, which \code{\link{ds.summarizedExperiment}} creates
+on the server-side. Per reference taxon, the logarithm of the ratio of every other taxon to the reference taxon is
+regressed on the covariates, using the samples in which both are not zero.
+
+With \code{type = "split"} the server-side function \code{microbiomeMZILNDS} fits the model in every study and returns
+its estimates. With \code{type = "pooled"} the server-side function \code{microbiomeMZILNPooledDS} returns the cross
+products of the regressions; they are summed over the studies, which gives the estimates of the studies' combined data
+without any individual-level data leaving a study. The studies need the same microbiome variables and covariates for this.
+
+The server-side functions stop when the disclosure settings of a server are not met: when a microbiome variable has
+too few non-zero values or a covariate too few values, when the model has too many parameters (covariates and
+intercept) for the number of samples of a study, or when a value of a binary covariate occurs in too few samples.
+This holds for both types: the cross products of a study give the study's estimates.
+
+The model and its implementation are adapted from the R package IFAA by Quran Wu and Zhigang Li
+(doi: 10.18129/B9.bioc.IFAA).
 }
 \examples{
 \dontrun{
 
-  # connecting to the Opal servers
+  # log in to the DataSHIELD servers of the studies (see DSI::datashield.login);
+  # the tables are assigned to the symbol "D"
 
   require('DSI')
   require('DSOpal')
@@ -68,24 +96,18 @@ regression from a SummarizedExperiment object. SummarizedExperiment objects can 
   require('dsIntestinalMicrobiomicsClient')
 
   builder <- DSI::newDSLoginBuilder()
-  builder$append(server = "study1",
-                 url = "http://192.168.56.100:8080/",
-                 user = "administrator", password = "datashield_test&",
+  builder$append(server = "study1", url = "https://opal.study1.example.org",
+                 user = "...", password = "...",
                  table = "MicrobSIM.MicrobSIM1", driver = "OpalDriver")
-  builder$append(server = "study2",
-                 url = "http://192.168.56.100:8080/",
-                 user = "administrator", password = "datashield_test&",
+  builder$append(server = "study2", url = "https://opal.study2.example.org",
+                 user = "...", password = "...",
                  table = "MicrobSIM.MicrobSIM2", driver = "OpalDriver")
-  builder$append(server = "study3",
-                 url = "http://192.168.56.100:8080/",
-                 user = "administrator", password = "datashield_test&",
-                 table = "MicrobSIM.MicrobSIM3", driver = "OpalDriver")
   logindata <- builder$build()
 
   connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D")
 
 
-  # Create data.frames with microbiome and covariate data of interest
+  # data.frames with the microbiome variables and the covariates of interest
 
   ds.dataFrame(x = c("D$P_ACTINOBACTERIA",
                      "D$P_BACTEROIDETES",
@@ -102,14 +124,15 @@ regression from a SummarizedExperiment object. SummarizedExperiment objects can 
                stringsAsFactors = FALSE)
 
 
-  # Create the summarizedExperiment object on the server-side based on the microbiome and covariate data.frames
+  # the SummarizedExperiment object on the server-side
 
   ds.summarizedExperiment(microbiomeData = "microbdata",
                           covariateData = "covdata",
                           newobj = "SumExpT")
 
 
-  # Calculate the associations of covariates with the microbiome ratios
+  # the associations of weight with the ratio of a taxon to the reference taxon,
+  # over all studies
 
   results <- ds.microbiomeMZILN(SumExp = "SumExpT",
                                 microbVar = "P_ACTINOBACTERIA",
@@ -117,10 +140,24 @@ regression from a SummarizedExperiment object. SummarizedExperiment objects can 
                                 allCov = "WEIGHT",
                                 type = "pooled")
 
-  # clear the Datashield R sessions and logout
-  datashield.logout(connections)
+  # the same in every study
+
+  results_split <- ds.microbiomeMZILN(SumExp = "SumExpT",
+                                      microbVar = "P_ACTINOBACTERIA",
+                                      refTaxa = "P_VERRUCOMICROBIA",
+                                      allCov = "WEIGHT",
+                                      type = "split")
+
+  # clear the DataSHIELD R sessions and log out
+  DSI::datashield.logout(connections)
 }
 
+}
+\references{
+Li et al. (2018) Conditional Regression Based on a Multivariate Zero-Inflated Logistic-Normal Model for
+Microbiome Relative Abundance Data. Statistics in Biosciences 10(3): 587-608.
+
+Wu Q, Li Z. IFAA: Robust Inference for Absolute Abundance in Microbiome Analysis. R package, doi: 10.18129/B9.bioc.IFAA.
 }
 \author{
 Florian Schwarz for the German Institute of Human Nutrition

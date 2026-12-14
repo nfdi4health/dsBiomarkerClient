@@ -40,28 +40,78 @@ proposed through `nfdi4health/datashield-function-ideas`, not planned here.
 
 Cross items out when done instead of deleting them.
 
-### 1. R CMD check green on `dev`
+### 1. ~~R CMD check green on `dev`~~ (done 2026-12-14)
 
-- `DESCRIPTION`: `Authors@R` with names and roles instead of the
-  e-mail-only `Author` / `Maintainer`.
-- `DESCRIPTION`: remove the `DescTools(<= 0.99.52)` pin; `Remotes` still
-  names `FlorianSchw/dsIntestinalMicrobiomics` and `cran/DescTools@0.99.50`.
-- `ds.microbiomeMZILN(type = "split")` calls `microbiomeMZILNDS`, which
-  the server package does not have: fix or remove the option.
-- Version is 1.0.0 while the server package is 1.0.1.
+- ~~`DESCRIPTION`: `Authors@R`~~: the maintainer only (`aut`, `cre`;
+  decided 2026-12-14). The authors of the IFAA package are credited in the
+  documentation of the functions and in the README, not in `Authors@R`
+  (maintainer's decision).
+- ~~`DESCRIPTION`: the `DescTools` pin and the old `Remotes` removed~~;
+  `DescTools`, `dplyr`, `MatrixExtra` and `S4Vectors` too (no longer
+  used). The server package comes from
+  `nfdi4health/dsIntestinalMicrobiomics@dev` (`Remotes`), which has
+  `microbiomeMZILNDS`: **switch to the release once 2.0.0 is out** (see 2.).
+- ~~`ds.microbiomeMZILN(type = "split")`~~: the server package now has
+  `microbiomeMZILNDS` (maintainer's decision: build it).
+- ~~`type` without a value~~: both analysis functions stopped with "the
+  condition has length > 1" when `type` was not given; the first value
+  (`"split"`) is now the default (`match.arg()`).
+- **One calculation instead of three copies:** the estimates from the
+  studies' cross products are made by `internal_mzilnEstimates()` (pooled
+  MZILN, pooled and per-study IFAA), the tables by
+  `internal_mzilnResults()` and `internal_ifaaResults()`. Helpers that
+  aren't exported are named `internal_...()`, one function per file. The
+  results were compared with the former code on the same data: equal,
+  except for the two errors below.
+- **Errors fixed in the pooled MZILN result** (2026-12-14): the columns
+  `p.value_unadj` and `p.value_adj` were exchanged, and `adjust_method`
+  was ignored ("BY" was always used). `Significance` was right before.
+- **Many taxa:** the pooled calculation read only the first partition of
+  the regressions and failed above about 200 / (covariates + 1) taxa; it
+  now puts the partitions together (also several subsamples, "runs").
+  It stops with a clear message when the studies' results don't fit
+  together (different columns, partitions or runs).
+- Tests run against DSLite with the server package
+  (`tests/testthat/setup.R`): generated data (three studies and the three
+  together as one study, so "pooled" can be compared with the combined
+  data; two studies with 140 taxa), and 600 rows of
+  `testsets/TestData_Microb.csv` (made-up data).
+- Version is 1.0.0 while the server package is 1.0.1: left, the release
+  sets the version (the two packages are versioned on their own).
+
+### Open questions (maintainer's decision, found 2026-12-14)
+
+- **Licence:** see the server package's `CLAUDE.md` (IFAA is `GPL-2`,
+  the packages `GPL-3`; the calculation of the estimates here follows
+  IFAA's code).
+- ~~**`ds.microbiomeIFAA(type = "split")`**~~ calculates every study's
+  estimates on the client from the cross products the study returns
+  (`microbiomeIFAAPooledDS`). Since 2026-12-14 (maintainer's decision)
+  the pooled server-side functions make the same disclosure checks as
+  `microbiomeMZILNDS` (model size, binary covariates), so this route is
+  as safe as the server returning estimates.
+- **`paraJobs` has no effect** (the server functions run sequentially);
+  the documentation says so.
+- **`tests/testthat/testsets/TestData_Microb_1.csv` to `_4.csv`** (2 MB)
+  are used by nothing; `TestData_Microb.csv` (2 MB, 10,000 rows) is used
+  with its first 600 rows.
+- The `Time_min` column: the duration of the whole call, the same in
+  every row.
 
 ### 2. Release 2.0.0
 
 - The breaking pull request: rename the package to `dsBiomarkerClient`
-  (`DESCRIPTION`, `NAMESPACE`, `.Rproj`, README, tests), and decide about
-  the IFAA function (see below), and set `dry-run: false` in
-  `release-publish.yml`. Ask the maintainer before it (breaking).
-- **IFAA (proposed, not confirmed by the maintainer):** drop `ds.microbiomeIFAA`.
-  The DataSHIELD copy lacks IFAA's phase 1 (the automatic choice of
-  reference taxa), which is what set it apart from MZILN. MZILN stays: in
-  a simulation of 2026-12 it matched `IFAA::MZILN` and had a lower error than a
-  per-taxon `lm()` on log-ratios once many taxa are zero.
-- The server package is released before the client package.
+  (`DESCRIPTION`, `NAMESPACE`, `.Rproj`, README, tests), and set
+  `dry-run: false` in `release-publish.yml`. Ask the maintainer before it
+  (breaking).
+- **IFAA stays** (maintainer's decision, 2026-12-14; dropping
+  `ds.microbiomeIFAA` had been proposed). The DataSHIELD copy lacks
+  IFAA's phase 1 (the automatic choice of reference taxa): the reference
+  taxa must be given, and the function stops without them.
+- The server package is released before the client package; then
+  `Remotes` in `DESCRIPTION` goes from
+  `nfdi4health/dsIntestinalMicrobiomics@dev` to the released package
+  (`nfdi4health/dsBiomarker`).
 - Afterwards the repository is renamed to `dsBiomarkerClient` (maintainer), and
   the README (badges, install lines) and the `server:` / owner references
   follow. The entry in the DataSHIELD package catalogue is the

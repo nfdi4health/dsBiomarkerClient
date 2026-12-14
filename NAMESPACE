@@ -3,12 +3,8 @@
 export(ds.microbiomeIFAA)
 export(ds.microbiomeMZILN)
 export(ds.summarizedExperiment)
-import(DSI)
-import(DescTools)
-import(MatrixExtra)
-import(dplyr)
-import(dsBaseClient)
-import(methods)
-import(stringr)
-importFrom(Matrix,solve)
-importFrom(S4Vectors,Reduce)
+importFrom(Matrix,
+  crossprod,
+  diag,
+  solve
+)

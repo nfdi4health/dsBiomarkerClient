@@ -7,12 +7,6 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
-library(DSLite)
-library(DSOpal)
-library(DSI)
-library(dsBase)
-library(dsBaseClient)
-library(dsIntestinalMicrobiomics)
 library(dsIntestinalMicrobiomicsClient)
 
 test_check("dsIntestinalMicrobiomicsClient")
