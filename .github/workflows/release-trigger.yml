@@ -1,0 +1,87 @@
+name: Release
+
+# A pull request from dev into main: checked, merged, released.
+on:
+  pull_request:
+    branches: [main]
+    # `labeled`: setting cran-hotfix on a pull request the CRAN waiting
+    # time has failed runs this workflow again (other labels are ignored,
+    # see the jobs' `if`).
+    types: [opened, synchronize, reopened, labeled]
+
+# A newer run (new commits, or the cran-hotfix label) replaces one still
+# running for the same pull request.
+concurrency:
+  # A label other than cran-hotfix gets its own group: it never cancels a run.
+  group: release-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' && github.event.label.name != 'cran-hotfix' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  check:
+    if: github.head_ref == 'dev' && (github.event.action != 'labeled' || github.event.label.name == 'cran-hotfix')
+    uses: nfdi4health/datashield-workflows/.github/workflows/r-cmd-check.yml@v1
+    with:
+      # A client package runs on the analysts' computers: checked on all three systems.
+      os-list: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      r-version-list: '["release", "oldrel-1"]'
+      timeout-minutes: 90
+    secrets:
+      codecov-token: ${{ secrets.CODECOV_TOKEN }}
+
+  # No release before the waiting time since the last CRAN submission is
+  # over (passes while the package isn't on CRAN). For an urgent fix, add
+  # the label cran-hotfix to the failed pull request: this workflow runs
+  # again and the check passes.
+  cran-waiting-time:
+    if: github.head_ref == 'dev' && (github.event.action != 'labeled' || github.event.label.name == 'cran-hotfix')
+    permissions:
+      contents: read
+    uses: nfdi4health/datashield-workflows/.github/workflows/cran-wait-check.yml@v1
+    with:
+      min-days: 60
+
+  # Writes `Closes #n` for each issue labelled next-release into this pull
+  # request's description, so the merge closes them.
+  link-issues:
+    if: github.head_ref == 'dev' && (github.event.action != 'labeled' || github.event.label.name == 'cran-hotfix')
+    uses: nfdi4health/datashield-workflows/.github/workflows/release-issues.yml@v1
+    with:
+      step: link
+
+  on-success:
+    needs: [check, cran-waiting-time, link-issues]
+    if: needs.check.result == 'success' && needs.cran-waiting-time.result == 'success' && needs.link-issues.result == 'success'
+    uses: nfdi4health/datashield-workflows/.github/workflows/merge-pull-request.yml@v1
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
+      # only the commit the checks ran on (not commits pushed since)
+      head-sha: ${{ github.event.pull_request.head.sha }}
+
+  on-failure:
+    needs: check
+    if: needs.check.result == 'failure'
+    uses: nfdi4health/datashield-workflows/.github/workflows/create-issue.yml@v1
+    with:
+      pr-author: ${{ github.event.pull_request.user.login }}
+      run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  trigger-release:
+    needs: on-success
+    if: needs.on-success.result == 'success'
+    permissions:
+      contents: write
+    uses: nfdi4health/datashield-workflows/.github/workflows/trigger-release-publish.yml@v1
+
+  # After the merge: the closed issues get `released` instead of
+  # `next-release`.
+  label-released:
+    needs: on-success
+    if: needs.on-success.result == 'success'
+    uses: nfdi4health/datashield-workflows/.github/workflows/release-issues.yml@v1
+    with:
+      step: swap

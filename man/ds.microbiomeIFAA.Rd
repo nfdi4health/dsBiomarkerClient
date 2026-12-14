@@ -2,7 +2,7 @@
 % Please edit documentation in R/ds.microbiomeIFAA.R
 \name{ds.microbiomeIFAA}
 \alias{ds.microbiomeIFAA}
-\title{Computes the association of microbiome data with covariates}
+\title{Associations of covariates with microbiome data (IFAA model)}
 \usage{
 ds.microbiomeIFAA(
   SumExp = NULL,
@@ -24,52 +24,87 @@ ds.microbiomeIFAA(
 )
 }
 \arguments{
-\item{SumExp}{is a string character describing the SummarizedExperiment object}
+\item{SumExp}{a string character, the name of the server-side SummarizedExperiment object}
 
-\item{microbVar}{This takes a single or vector of microbiome variable names (e.g., taxa, OTU and ASV names) of interest. Default is "all" meaning all microbiome variables will be analyzed. If a subset of microbiome variables is specified, the output will only contain the specified variables, and p-value adjustment for multiple testing will only be applied to the subset.}
+\item{microbVar}{a single or a vector of microbiome variable names (e.g. taxa, OTU and ASV names) of interest.
+The default "all" means that all microbiome variables are analyzed. If a subset is specified, the output only
+contains these variables, and the p-value adjustment for multiple testing is applied to the subset only.}
 
-\item{refTaxa}{vector of microbiome taxa or OTU or ASV names. Will be denominator(s) to microbVar.}
+\item{refTaxa}{a single or a vector of microbiome variable names: the reference taxa, the denominators of the ratios.
+Must be given.}
 
-\item{testCov}{is a string character of covariates to be examined along the microbiome variables (can also be a vector of covariates).}
+\item{testCov}{a single or a vector of covariate names whose associations with the microbiome variables are estimated and tested}
 
-\item{ctrlCov}{is a string character for the covariates that will be adjusted in the model (can also be a vector of confounders).}
+\item{ctrlCov}{a single or a vector of covariate names that are adjusted for in the model (confounders)}
 
-\item{sampleIDname}{is a string character for the sample ID variable.}
+\item{sampleIDname}{a string character, the name of the sample ID variable. Default \code{NULL}.}
 
-\item{testMany}{is a logical. If 'TRUE' and 'covariates' are set to NULL, then all variables in the 'covariates' will be used.}
+\item{testMany}{a logical. If \code{TRUE} and \code{testCov} is \code{NULL}, all covariates that are not in
+\code{ctrlCov} are tested. Default \code{TRUE}.}
 
-\item{ctrlMany}{is a logical. If 'TRUE' and 'confounders' are set to NULL, then all variables except the 'coviariates' will be used as confounders.}
+\item{ctrlMany}{a logical. If \code{TRUE} and \code{ctrlCov} is \code{NULL}, all covariates that are not in
+\code{testCov} are adjusted for. Default \code{FALSE}.}
 
-\item{adjust_method}{The adjusting method for p value adjustment. Default is "BY" for dependent FDR adjustment. It can take any adjustment method for the p.adjust function in R.}
+\item{adjust_method}{the method for the p-value adjustment. Default is "BY" for dependent FDR adjustment. It can take
+any adjustment method of \code{stats::p.adjust}. The adjustment is made per covariate.}
 
-\item{fdrRate}{The false discovery rate for identifying taxa/OTU/ASV associated with 'covariates'.}
+\item{fdrRate}{the false discovery rate for identifying microbiome variables associated with the covariates. Default 0.05.}
 
-\item{paraJobs}{If 'sequentialRun' is FALSE, this specifies the number of parallel jobs that will be registered to run the algoithm. If specified as NULL, it will automatically detect the cores to decide the number of parallel jobs.}
+\item{paraJobs}{the number of parallel jobs. Without effect at present: the server-side function runs sequentially.}
 
-\item{standardize}{is a logical. If 'TRUE', the design matrix for X will be standardized in the analyses and the results. Default is FALSE.}
+\item{standardize}{a logical. If \code{TRUE}, the covariates are standardized in the analysis and the results. Default \code{FALSE}.}
 
-\item{taxDropThresh}{The threshold of number of non-zero sequencing reads for each taxon to be dropped from the analysis. Default is 0 which means that taxon without any sequencing reads will be dropped from the analysis.}
+\item{taxDropThresh}{the threshold of the number of non-zero sequencing reads below which a taxon is dropped from the
+analysis. The default 0 means that taxa without any sequencing reads are dropped.}
 
-\item{verbose}{Whether the process message is printed out to the console. Default is TRUE.}
+\item{verbose}{a logical, whether progress messages are printed on the server-side. Default \code{TRUE}.}
 
-\item{type}{multiple options are possible, such as split, combined, both}
+\item{type}{"split" for the estimates of every study, "pooled" for one set of estimates over all studies, or "both".
+Default "split".}
 
-\item{datasources}{a list of \code{\link{DSConnection-class}} objects obtained after login}
+\item{datasources}{a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login.
+If the \code{datasources} argument is not specified, the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.}
 }
 \value{
-\code{ds.microbiomeIFAA} returns the association of the microbiome data with the covariates
+a data.frame with one row per microbiome variable and covariate of interest (and per study with
+\code{type = "split"} or "both"): \code{Taxa}, \code{RefTaxa}, \code{Covariate}, \code{Confounder}, \code{Estimate},
+\code{Std.Error}, the 95 \% confidence limits \code{CI_lower} and \code{CI_upper}, \code{p.value_unadj},
+\code{p.value_adj}, \code{FDR}, \code{Significance} (whether the adjusted p-value is below \code{fdrRate}),
+\code{Valid_Observations} (the number of samples in the analysis), \code{Adjustment_Method}, \code{Time_min}
+(the duration of the analysis in minutes) and \code{Analysis} (the name of the study, or "pooled").
 }
 \description{
-This function is similar to the native R function from the IFAA package
+Estimates the associations of covariates with the abundance of microbiome variables (taxa), adjusted for
+further covariates, with the model of the R package IFAA and given reference taxa.
 }
 \details{
-The function calls the server-side function \code{microbiomeIFAADS} that computes the
-association analysis from a SummarizedExperiment object. SummarizedExperiment objects can be computed using the \code{ds.summarizedExperiment} function.
+The model is fitted on a SummarizedExperiment object, which \code{\link{ds.summarizedExperiment}} creates
+on the server-side. Per reference taxon, the logarithm of the ratio of every other taxon to the reference taxon is
+regressed on the covariates; the estimates of a taxon are then averaged over the reference taxa. The reference taxa
+themselves get an estimate of 0.
+
+Unlike \code{IFAA::IFAA}, the function does not choose the reference taxa itself (IFAA's first phase):
+they must be given in \code{refTaxa}.
+
+The server-side function \code{microbiomeIFAAPooledDS} returns the cross products of the regressions of every study.
+With \code{type = "pooled"} they are summed over the studies, which gives the estimates of the studies' combined data
+without any individual-level data leaving a study; the studies need the same microbiome variables and covariates for
+this. With \code{type = "split"} the estimates of every study are calculated from its own cross products, and
+\code{type = "both"} returns both.
+
+The server-side function stops when the disclosure settings of a server are not met: when a microbiome variable has
+too few non-zero values or a covariate too few values, when the model has too many parameters (the covariates of
+interest, those adjusted for and the intercept) for the number of samples of a study, or when a value of a binary
+covariate occurs in too few samples.
+
+The model and its implementation are adapted from the R package IFAA by Quran Wu and Zhigang Li
+(doi: 10.18129/B9.bioc.IFAA).
 }
 \examples{
 \dontrun{
 
-  # connecting to the Opal servers
+  # log in to the DataSHIELD servers of the studies (see DSI::datashield.login);
+  # the tables are assigned to the symbol "D"
 
   require('DSI')
   require('DSOpal')
@@ -77,24 +112,18 @@ association analysis from a SummarizedExperiment object. SummarizedExperiment ob
   require('dsIntestinalMicrobiomicsClient')
 
   builder <- DSI::newDSLoginBuilder()
-  builder$append(server = "study1",
-                 url = "http://192.168.56.100:8080/",
-                 user = "administrator", password = "datashield_test&",
+  builder$append(server = "study1", url = "https://opal.study1.example.org",
+                 user = "...", password = "...",
                  table = "MicrobSIM.MicrobSIM1", driver = "OpalDriver")
-  builder$append(server = "study2",
-                 url = "http://192.168.56.100:8080/",
-                 user = "administrator", password = "datashield_test&",
+  builder$append(server = "study2", url = "https://opal.study2.example.org",
+                 user = "...", password = "...",
                  table = "MicrobSIM.MicrobSIM2", driver = "OpalDriver")
-  builder$append(server = "study3",
-                 url = "http://192.168.56.100:8080/",
-                 user = "administrator", password = "datashield_test&",
-                 table = "MicrobSIM.MicrobSIM3", driver = "OpalDriver")
   logindata <- builder$build()
 
   connections <- DSI::datashield.login(logins = logindata, assign = TRUE, symbol = "D")
 
 
-  # Create data.frames with microbiome and covariate data of interest
+  # data.frames with the microbiome variables and the covariates of interest
 
   ds.dataFrame(x = c("D$P_ACTINOBACTERIA",
                      "D$P_BACTEROIDETES",
@@ -111,13 +140,15 @@ association analysis from a SummarizedExperiment object. SummarizedExperiment ob
                stringsAsFactors = FALSE)
 
 
-  # Create the summarizedExperiment object on the server-side based on the microbiome and covariate data.frames
+  # the SummarizedExperiment object on the server-side
 
   ds.summarizedExperiment(microbiomeData = "microbdata",
                           covariateData = "covdata",
                           newobj = "SumExpT")
 
-  # Calculate the associations of covariates with the microbiome ratios
+
+  # the associations of weight with the taxa, adjusted for age and sex,
+  # over all studies and in every study
 
   results <- ds.microbiomeIFAA(SumExp = "SumExpT",
                                microbVar = "P_BACTEROIDETES",
@@ -128,11 +159,16 @@ association analysis from a SummarizedExperiment object. SummarizedExperiment ob
                                fdrRate = 0.05,
                                type = "both")
 
-
-  # clear the Datashield R sessions and logout
-  datashield.logout(connections)
+  # clear the DataSHIELD R sessions and log out
+  DSI::datashield.logout(connections)
 }
 
+}
+\references{
+Li et al. (2021) IFAA: Robust association identification and Inference For Absolute Abundance in
+microbiome analyses. Journal of the American Statistical Association 116(536): 1595-1608.
+
+Wu Q, Li Z. IFAA: Robust Inference for Absolute Abundance in Microbiome Analysis. R package, doi: 10.18129/B9.bioc.IFAA.
 }
 \author{
 Florian Schwarz for the German Institute of Human Nutrition

@@ -1,0 +1,29 @@
+name: R CMD Check
+
+on:
+  # No paths filter: the check is required, and a required check that a
+  # filter skips never reports, which blocks docs-only pull requests.
+  pull_request:
+    branches: [dev]
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check:
+    uses: nfdi4health/datashield-workflows/.github/workflows/r-cmd-check.yml@v1
+    with:
+      # A client package runs on the analysts' computers: checked on all three systems.
+      os-list: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      # The older R only weekly and by hand, not on pull requests into dev.
+      r-version-list: ${{ github.event_name == 'pull_request' && '["release"]' || '["release", "oldrel-1"]' }}
+      # a first run without cache takes longer than 45
+      timeout-minutes: 90
+    secrets:
+      codecov-token: ${{ secrets.CODECOV_TOKEN }}
+
+  keepalive:
+    if: github.event_name == 'schedule'
+    permissions:
+      actions: write
+    uses: nfdi4health/datashield-workflows/.github/workflows/workflow-keepalive.yml@v1

@@ -1,0 +1,9 @@
+name: Commit compatibility check
+
+on:
+  pull_request:
+    branches: [dev]
+
+jobs:
+  commitlint:
+    uses: nfdi4health/datashield-workflows/.github/workflows/commitlint.yml@v1
