@@ -1,0 +1,69 @@
+name: Release
+
+# A pull request from dev into main: checked, merged, released.
+on:
+  pull_request:
+    branches: [main]
+
+# A newer run (new commits) replaces one still running for the same pull request.
+concurrency:
+  group: release-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  check:
+    if: github.head_ref == 'dev'
+    uses: nfdi4health/datashield-workflows/.github/workflows/r-cmd-check.yml@v1
+    with:
+      # A client package runs on the analysts' computers: checked on all three systems.
+      os-list: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      r-version-list: '["release", "oldrel-1"]'
+      timeout-minutes: 90
+    secrets:
+      codecov-token: ${{ secrets.CODECOV_TOKEN }}
+
+  # Writes `Closes #n` for each issue labelled next-release into this pull
+  # request's description, so the merge closes them.
+  link-issues:
+    if: github.head_ref == 'dev'
+    uses: nfdi4health/datashield-workflows/.github/workflows/release-issues.yml@v1
+    with:
+      step: link
+
+  on-success:
+    needs: [check, link-issues]
+    if: needs.check.result == 'success' && needs.link-issues.result == 'success'
+    uses: nfdi4health/datashield-workflows/.github/workflows/merge-pull-request.yml@v1
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
+      # only the commit the checks ran on (not commits pushed since)
+      head-sha: ${{ github.event.pull_request.head.sha }}
+
+  on-failure:
+    needs: check
+    if: needs.check.result == 'failure'
+    uses: nfdi4health/datashield-workflows/.github/workflows/create-issue.yml@v1
+    with:
+      pr-author: ${{ github.event.pull_request.user.login }}
+      run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+  trigger-release:
+    needs: on-success
+    if: needs.on-success.result == 'success'
+    permissions:
+      contents: write
+    uses: nfdi4health/datashield-workflows/.github/workflows/trigger-release-publish.yml@v1
+
+  # After the merge: the closed issues get `released` instead of
+  # `next-release`.
+  label-released:
+    needs: on-success
+    if: needs.on-success.result == 'success'
+    uses: nfdi4health/datashield-workflows/.github/workflows/release-issues.yml@v1
+    with:
+      step: swap

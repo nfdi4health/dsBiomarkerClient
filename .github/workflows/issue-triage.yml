@@ -1,0 +1,32 @@
+# Triage on the API (the repository's Anthropic service account, WIF).
+# Runs from the default branch (main).
+name: Issue Triage
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+  issue_comment:
+    types: [created]
+
+jobs:
+  triage:
+    if: >-
+      ${{ !github.event.issue.pull_request &&
+      (github.event.action != 'labeled' || github.event.label.name == 'bot-triage') }}
+    permissions:
+      issues: write
+      id-token: write
+    uses: nfdi4health/datashield-workflows/.github/workflows/issue-triage.yml@v1
+    with:
+      # Who may ask for a (repeated) triage with the label bot-triage.
+      allowed-logins: FlorianSchw
+      # A DataSHIELD package: ideas get a disclosure section.
+      datashield: true
+      # The matching server package: the spec then says which repositories it affects.
+      server: nfdi4health/dsIntestinalMicrobiomics
+      # Issues the bots' App opens are triaged too.
+      triage-bots: generalactionsrunner[bot]
+    secrets:
+      anthropic-organization-id: ${{ secrets.ANTHROPIC_ORG_ID }}
+      anthropic-service-account-id: ${{ secrets.ANTHROPIC_SVAC_ID }}
+      anthropic-federation-rule-id: ${{ secrets.ANTHROPIC_FDRL_TRIAGE }}
