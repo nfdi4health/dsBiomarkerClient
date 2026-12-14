@@ -22,7 +22,8 @@ Suggests:
     DSLite,
     dsBase(>= 6.3.0),
     withr,
-    dsIntestinalMicrobiomics
+    dsIntestinalMicrobiomics,
+    SummarizedExperiment
 Remotes: nfdi4health/dsIntestinalMicrobiomics@dev
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
