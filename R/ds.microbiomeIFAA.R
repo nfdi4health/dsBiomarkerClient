@@ -16,8 +16,10 @@
 #' this. With \code{type = "split"} the estimates of every study are calculated from its own cross products, and
 #' \code{type = "both"} returns both.
 #'
-#' The server-side function stops when a microbiome variable or covariate has too few values for the disclosure settings
-#' of a server.
+#' The server-side function stops when the disclosure settings of a server are not met: when a microbiome variable has
+#' too few non-zero values or a covariate too few values, when the model has too many parameters (the covariates of
+#' interest, those adjusted for and the intercept) for the number of samples of a study, or when a value of a binary
+#' covariate occurs in too few samples.
 #'
 #' The model and its implementation are adapted from the R package IFAA by Quran Wu and Zhigang Li
 #' (doi: 10.18129/B9.bioc.IFAA).

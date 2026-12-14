@@ -49,6 +49,9 @@ if(server_available){
   GenFew <- make_microbiome_data(seed = 4, n = 100)
   GenFew$taxon6 <- c(12, 7, rep(0, 98))
 
+  #### A study with too few samples for a model with three covariates
+  GenSmall <- make_microbiome_data(seed = 5, n = 12, zero_share = 0)
+
   #### Two studies with so many taxa that the regressions are split into partitions
   Many1 <- make_microbiome_data(seed = 11, n = 130, n_taxa = 140)
   Many2 <- make_microbiome_data(seed = 12, n = 110, n_taxa = 140)
@@ -64,7 +67,7 @@ if(server_available){
   #### Defining the server-side data and packages
   # DSLite looks the server up by its name in the global environment
   dslite.server <<- DSLite::newDSLiteServer(tables = list(Gen1 = Gen1, Gen2 = Gen2, Gen3 = Gen3, GenAll = GenAll,
-                                                          GenFew = GenFew,
+                                                          GenFew = GenFew, GenSmall = GenSmall,
                                                           Many1 = Many1, Many2 = Many2, ManyAll = ManyAll,
                                                           File1 = File1, File2 = File2, File3 = File3))
   dslite.server$config(DSLite::defaultDSConfiguration(include = c("dsBase", "dsIntestinalMicrobiomics")))
@@ -93,6 +96,7 @@ if(server_available){
   conns <- suppressMessages(login_dslite(c("Gen1", "Gen2", "Gen3")))
   conns_all <- suppressMessages(login_dslite("GenAll"))
   conns_few <- suppressMessages(login_dslite(c("Gen1", "GenFew")))
+  conns_small <- suppressMessages(login_dslite(c("Gen1", "GenSmall")))
   conns_many <- suppressMessages(login_dslite(c("Many1", "Many2"), taxa = paste0("taxon", 1:140)))
   conns_many_all <- suppressMessages(login_dslite("ManyAll", taxa = paste0("taxon", 1:140)))
   conns_file <- suppressMessages(login_dslite(c("File1", "File2", "File3"),
@@ -105,7 +109,7 @@ if(server_available){
   }
 
   withr::defer({
-    for (connections in list(conns, conns_all, conns_few, conns_many, conns_many_all, conns_file)){
+    for (connections in list(conns, conns_all, conns_few, conns_small, conns_many, conns_many_all, conns_file)){
       DSI::datashield.logout(connections)
     }
     rm("dslite.server", envir = globalenv())

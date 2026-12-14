@@ -12,8 +12,10 @@
 #' products of the regressions; they are summed over the studies, which gives the estimates of the studies' combined data
 #' without any individual-level data leaving a study. The studies need the same microbiome variables and covariates for this.
 #'
-#' The server-side functions stop when a microbiome variable or covariate has too few values for the disclosure settings
-#' of a server.
+#' The server-side functions stop when the disclosure settings of a server are not met: when a microbiome variable has
+#' too few non-zero values or a covariate too few values, when the model has too many parameters (covariates and
+#' intercept) for the number of samples of a study, or when a value of a binary covariate occurs in too few samples.
+#' This holds for both types: the cross products of a study give the study's estimates.
 #'
 #' The model and its implementation are adapted from the R package IFAA by Quran Wu and Zhigang Li
 #' (doi: 10.18129/B9.bioc.IFAA).

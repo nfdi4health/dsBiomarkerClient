@@ -175,3 +175,18 @@ test_that("ds.microbiomeIFAA stops when a study's disclosure check fails", {
   expect_match(unlist(DSI::datashield.errors()), "disclosure check", all = FALSE)
 
 })
+
+test_that("ds.microbiomeIFAA stops when the model is too large for a study", {
+
+  skip_without_server()
+
+  # the second study has 12 samples: too few for three covariates and an intercept per taxon
+  expect_error(suppressMessages(ds.microbiomeIFAA(SumExp = "experiment", refTaxa = "taxon1", testCov = "age", ctrlCov = c("sex", "bmi"),
+                                                  type = "split", verbose = FALSE, datasources = conns_small)))
+  expect_match(unlist(DSI::datashield.errors()), "too many parameters for the number of samples", all = FALSE)
+
+  res <- ds.microbiomeIFAA(SumExp = "experiment", refTaxa = "taxon1", testCov = "age", ctrlCov = NULL,
+                           type = "both", verbose = FALSE, datasources = conns_small)
+  expect_equal(unique(res$Analysis), c("pooled", "Study1", "Study2"))
+
+})

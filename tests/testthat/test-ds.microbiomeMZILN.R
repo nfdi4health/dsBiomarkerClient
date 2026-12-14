@@ -186,3 +186,23 @@ test_that("ds.microbiomeMZILN stops when a study's disclosure check fails", {
   expect_match(errors, "disclosure check", all = FALSE)
 
 })
+
+test_that("ds.microbiomeMZILN stops when the model is too large for a study", {
+
+  skip_without_server()
+
+  # the second study has 12 samples: too few for three covariates and an intercept per taxon
+  for (type in c("split", "pooled")){
+
+    expect_error(suppressMessages(ds.microbiomeMZILN(SumExp = "experiment", refTaxa = "taxon1", allCov = c("age", "sex", "bmi"),
+                                                     type = type, verbose = FALSE, datasources = conns_small)))
+    expect_match(unlist(DSI::datashield.errors()), "too many parameters for the number of samples", all = FALSE)
+
+    # one covariate is few enough
+    res <- ds.microbiomeMZILN(SumExp = "experiment", refTaxa = "taxon1", allCov = "age",
+                              type = type, verbose = FALSE, datasources = conns_small)
+    expect_s3_class(res, "data.frame")
+
+  }
+
+})

@@ -84,12 +84,12 @@ Cross items out when done instead of deleting them.
 - **Licence:** see the server package's `CLAUDE.md` (IFAA is `GPL-2`,
   the packages `GPL-3`; the calculation of the estimates here follows
   IFAA's code).
-- **`ds.microbiomeIFAA(type = "split")`** calculates every study's
+- ~~**`ds.microbiomeIFAA(type = "split")`**~~ calculates every study's
   estimates on the client from the cross products the study returns
-  (`microbiomeIFAAPooledDS`), unlike `ds.microbiomeMZILN(type = "split")`,
-  where the server returns estimates after its additional disclosure
-  checks. See "The pooled functions make only the first disclosure check"
-  in the server package's `CLAUDE.md`.
+  (`microbiomeIFAAPooledDS`). Since 2026-12-14 (maintainer's decision)
+  the pooled server-side functions make the same disclosure checks as
+  `microbiomeMZILNDS` (model size, binary covariates), so this route is
+  as safe as the server returning estimates.
 - **`paraJobs` has no effect** (the server functions run sequentially);
   the documentation says so.
 - **`tests/testthat/testsets/TestData_Microb_1.csv` to `_4.csv`** (2 MB)
