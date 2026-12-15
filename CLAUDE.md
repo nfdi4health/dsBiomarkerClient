@@ -160,9 +160,12 @@ Before a real submission:
   (`Suggests`, installed from GitHub through `Remotes`). CRAN only knows
   packages on CRAN or Bioconductor, so the server package must be there
   before this one, and the `Remotes` line goes then.
-- **R-devel and the PDF manual** are not part of the checks yet
-  (`as-cran: true`, `r-version-list` in `r-cmd-check.yml` and
-  `release-trigger.yml`): get them green first.
+- ~~**R-devel and the PDF manual**~~ (changed 2026-12-15, user: as
+  dsAnalysis and dsSupportClient). `r-cmd-check.yml` and the check in
+  `release-trigger.yml` now check the way CRAN does: `as-cran: true` on
+  ubuntu, macOS and windows, with the released R and R-devel (R-devel
+  only weekly, by hand and in the release check; macOS with R-devel left
+  out: no binaries there). The older R (`oldrel-1`) is no longer checked.
 - **Licence:** the open question above (IFAA's code is `GPL-2`, this
   package `GPL-3`) must be settled before a submission.
 - **`cran-comments.md`** has placeholders for the check results and test
