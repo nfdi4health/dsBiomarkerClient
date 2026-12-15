@@ -18,6 +18,8 @@ jobs:
       id-token: write
     uses: nfdi4health/datashield-workflows/.github/workflows/issue-triage.yml@v1
     with:
+      # Minutes to wait for edits and answers before the triage (default 10).
+      wait-minutes: 2
       # Who may ask for a (repeated) triage with the label bot-triage.
       allowed-logins: FlorianSchw
       # A DataSHIELD package: ideas get a disclosure section.
