@@ -1,12 +1,12 @@
 # The tests run the client-side functions against DSLite servers that have the
-# server-side package dsIntestinalMicrobiomics, in this R session.
+# server-side package dsBiomarker, in this R session.
 
 server_available <- requireNamespace("DSLite", quietly = TRUE) &&
   requireNamespace("dsBase", quietly = TRUE) &&
-  requireNamespace("dsIntestinalMicrobiomics", quietly = TRUE)
+  requireNamespace("dsBiomarker", quietly = TRUE)
 
 skip_without_server <- function(){
-  testthat::skip_if_not(server_available, "DSLite, dsBase or dsIntestinalMicrobiomics is not installed")
+  testthat::skip_if_not(server_available, "DSLite, dsBase or dsBiomarker is not installed")
 }
 
 # Made-up microbiome data: reads of `n_taxa` taxa, of which a share is zero,
@@ -70,7 +70,7 @@ if(server_available){
                                                           GenFew = GenFew, GenSmall = GenSmall,
                                                           Many1 = Many1, Many2 = Many2, ManyAll = ManyAll,
                                                           File1 = File1, File2 = File2, File3 = File3))
-  dslite.server$config(DSLite::defaultDSConfiguration(include = c("dsBase", "dsIntestinalMicrobiomics")))
+  dslite.server$config(DSLite::defaultDSConfiguration(include = c("dsBase", "dsBiomarker")))
 
   # Logs in to one DSLite study per table and builds the SummarizedExperiment
   # object "experiment" from the given columns.

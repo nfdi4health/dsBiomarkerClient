@@ -46,7 +46,7 @@ created with \code{dsBaseClient::ds.dataFrame}.
   require('DSI')
   require('DSOpal')
   require('dsBaseClient')
-  require('dsIntestinalMicrobiomicsClient')
+  require('dsBiomarkerClient')
 
   builder <- DSI::newDSLoginBuilder()
   builder$append(server = "study1", url = "https://opal.study1.example.org",

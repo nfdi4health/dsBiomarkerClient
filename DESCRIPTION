@@ -1,11 +1,11 @@
-Package: dsIntestinalMicrobiomicsClient
+Package: dsBiomarkerClient
 Type: Package
 Authors@R: 
     person("Florian", "Schwarz", email = "Florian.Schwarz@dife.de", role = c("aut", "cre"))
 Version: 1.0.0
 License: GPL-3
-Title: DataSHIELD client side functions for the dsIntestinalMicrobiomicsClient package
-Description: Client side functions for microbiome analysis with DataSHIELD.
+Title: DataSHIELD client side functions for biomarker analysis
+Description: Client side functions for biomarker analysis with DataSHIELD, starting with microbiome data.
 Depends: 
   R(>= 4.0.0),
   Matrix
@@ -22,8 +22,8 @@ Suggests:
     DSLite,
     dsBase(>= 6.3.0),
     withr,
-    dsIntestinalMicrobiomics,
+    dsBiomarker,
     SummarizedExperiment
-Remotes: nfdi4health/dsIntestinalMicrobiomics@dev
+Remotes: nfdi4health/dsIntestinalMicrobiomics
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2
