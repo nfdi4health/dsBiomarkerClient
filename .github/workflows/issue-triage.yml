@@ -23,7 +23,7 @@ jobs:
       # A DataSHIELD package: ideas get a disclosure section.
       datashield: true
       # The matching server package: the spec then says which repositories it affects.
-      server: nfdi4health/dsIntestinalMicrobiomics
+      server: nfdi4health/dsBiomarker
       # Issues the bots' App opens are triaged too.
       triage-bots: generalactionsrunner[bot]
     secrets:
