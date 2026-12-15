@@ -44,7 +44,6 @@
 #' \code{CI_lower} and \code{CI_upper}, \code{p.value_unadj}, \code{p.value_adj}, \code{FDR}, \code{Significance}
 #' (whether the adjusted p-value is below \code{fdrRate}), \code{Adjustment_Method}, \code{Analysis} (the name of the study,
 #' or "pooled") and \code{Time_min} (the duration of the analysis in minutes).
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @references Li et al. (2018) Conditional Regression Based on a Multivariate Zero-Inflated Logistic-Normal Model for
 #' Microbiome Relative Abundance Data. Statistics in Biosciences 10(3): 587-608.
 #'

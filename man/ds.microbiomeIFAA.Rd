@@ -170,6 +170,3 @@ microbiome analyses. Journal of the American Statistical Association 116(536): 1
 
 Wu Q, Li Z. IFAA: Robust Inference for Absolute Abundance in Microbiome Analysis. R package, doi: 10.18129/B9.bioc.IFAA.
 }
-\author{
-Florian Schwarz for the German Institute of Human Nutrition
-}

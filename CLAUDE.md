@@ -51,6 +51,11 @@ proposed through `nfdi4health/datashield-function-ideas`, not planned here.
   package in front (`dsBiomarker=github::<owner>/<repository>`, as between the
   release and the renaming of the repositories). Drop the line once the
   server package is on CRAN.
+- **No authors in the function help** (maintainer, 2026-12-15): functions
+  carry no `@author` line. People are credited in `DESCRIPTION`
+  (`Authors@R`), and who changed what is in the commit history; the
+  lines only went out of date. Don't add them back, in new functions
+  either.
 
 ## To do
 

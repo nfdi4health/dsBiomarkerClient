@@ -54,7 +54,6 @@
 #' \code{p.value_adj}, \code{FDR}, \code{Significance} (whether the adjusted p-value is below \code{fdrRate}),
 #' \code{Valid_Observations} (the number of samples in the analysis), \code{Adjustment_Method}, \code{Time_min}
 #' (the duration of the analysis in minutes) and \code{Analysis} (the name of the study, or "pooled").
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @references Li et al. (2021) IFAA: Robust association identification and Inference For Absolute Abundance in
 #' microbiome analyses. Journal of the American Statistical Association 116(536): 1595-1608.
 #'
