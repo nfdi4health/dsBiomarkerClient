@@ -24,6 +24,6 @@ Suggests:
     withr,
     dsBiomarker,
     SummarizedExperiment
-Remotes: nfdi4health/dsIntestinalMicrobiomics
+Remotes: dsBiomarker=github::nfdi4health/dsIntestinalMicrobiomics
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.2

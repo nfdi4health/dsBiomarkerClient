@@ -38,14 +38,17 @@ proposed through `nfdi4health/datashield-function-ideas`, not planned here.
   CRAN step after it stays a dry run (see 3.). **The 1.x versions are not
   maintained** (maintainer, 2026-12-15): no fixes or releases for them.
 - **The server package for the tests** (`Suggests: dsBiomarker`) comes from
-  `Remotes: nfdi4health/dsIntestinalMicrobiomics`: the default branch `main` of the
+  `Remotes: dsBiomarker=github::nfdi4health/dsIntestinalMicrobiomics`: the default branch `main` of the
   server's repository, which only holds releases (until 2.0.0 it was
   `@dev`, because what the client needed existed only there; maintainer,
   2026-12-15: the reference to `dev` goes with 2.0.0). So a change that
   needs a new server function can only pass the checks here once the
-  server package is released. The line names the repository: change it to
-  `nfdi4health/dsBiomarker` once the repository is renamed, and drop it once
-  the server package is on CRAN.
+  server package is released. The `<package>=` in front is needed while
+  the repository's name differs from the package's (the installer takes
+  the repository's name for the package's otherwise and doesn't find
+  `dsBiomarker`); `github::` keeps the line readable for the `remotes` package
+  too. Change it to `nfdi4health/dsBiomarker` once the repository is renamed,
+  and drop it once the server package is on CRAN.
 
 ## To do
 
