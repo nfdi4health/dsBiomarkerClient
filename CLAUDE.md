@@ -1,13 +1,13 @@
-# Project: dsIntestinalMicrobiomicsClient (to become dsBiomarkerClient)
+# Project: dsBiomarkerClient (until 2.0.0: dsIntestinalMicrobiomicsClient)
 
 ## What this repo is
 
 A DataSHIELD client-side package: functions for biomarker analysis, starting with microbiome data (taxa from stool samples count as biomarkers). Its counterpart is
-`nfdi4health/dsIntestinalMicrobiomics`. Moved to `nfdi4health` on 2026-12-14.
+the server-side package `dsBiomarker` (repository `nfdi4health/dsIntestinalMicrobiomics`). Moved to `nfdi4health` on 2026-12-14.
 
-**Rename (decided 2026-12):** the package becomes `dsBiomarkerClient` with
-release 2.0.0, a breaking release; the GitHub repository is renamed after
-it. New biomarker functions (indices, further microbiome methods) are
+**Renamed (2026-12-15):** the package is `dsBiomarkerClient` since release 2.0.0, a
+breaking release (until then `dsIntestinalMicrobiomicsClient`). The GitHub repository
+keeps its former name until the maintainer renames it. New biomarker functions (indices, further microbiome methods) are
 proposed through `nfdi4health/datashield-function-ideas`, not planned here.
 
 ## How to work here
@@ -33,8 +33,22 @@ proposed through `nfdi4health/datashield-function-ideas`, not planned here.
   repository's Anthropic service account); the implementer runs in a
   private runner repository; the roxygen and test bots are not set up
   yet (decided 2026-12-14: later).
-- **Releases** are dry runs (`release-publish.yml`: `dry-run: true`) until
-  the first real one, 2.0.0.
+- **Releases** are real since 2.0.0 (`release-publish.yml`: `dry-run: false`):
+  a `dev` -> `main` pull request tags and publishes the next version. The
+  CRAN step after it stays a dry run (see 3.). **The 1.x versions are not
+  maintained** (maintainer, 2026-12-15): no fixes or releases for them.
+- **The server package for the tests** (`Suggests: dsBiomarker`) comes from
+  `Remotes: dsBiomarker=github::nfdi4health/dsIntestinalMicrobiomics`: the default branch `main` of the
+  server's repository, which only holds releases (until 2.0.0 it was
+  `@dev`, because what the client needed existed only there; maintainer,
+  2026-12-15: the reference to `dev` goes with 2.0.0). So a change that
+  needs a new server function can only pass the checks here once the
+  server package is released. The `<package>=` in front is needed while
+  the repository's name differs from the package's (the installer takes
+  the repository's name for the package's otherwise and doesn't find
+  `dsBiomarker`); `github::` keeps the line readable for the `remotes` package
+  too. Change it to `nfdi4health/dsBiomarker` once the repository is renamed,
+  and drop it once the server package is on CRAN.
 
 ## To do
 
@@ -48,9 +62,10 @@ Cross items out when done instead of deleting them.
   (maintainer's decision).
 - ~~`DESCRIPTION`: the `DescTools` pin and the old `Remotes` removed~~;
   `DescTools`, `dplyr`, `MatrixExtra` and `S4Vectors` too (no longer
-  used). The server package comes from
-  `nfdi4health/dsIntestinalMicrobiomics@dev` (`Remotes`), which has
-  `microbiomeMZILNDS`: **switch to the release once 2.0.0 is out** (see 2.).
+  used). The server package came from
+  `nfdi4health/dsIntestinalMicrobiomics@dev` (`Remotes`), which had
+  `microbiomeMZILNDS`; since 2.0.0 it comes from the release (see "How to
+  work here").
 - ~~`ds.microbiomeMZILN(type = "split")`~~: the server package now has
   `microbiomeMZILNDS` (maintainer's decision: build it).
 - ~~`type` without a value~~: both analysis functions stopped with "the
@@ -100,18 +115,26 @@ Cross items out when done instead of deleting them.
 
 ### 2. Release 2.0.0
 
-- The breaking pull request: rename the package to `dsBiomarkerClient`
-  (`DESCRIPTION`, `NAMESPACE`, `.Rproj`, README, tests), and set
-  `dry-run: false` in `release-publish.yml`. Ask the maintainer before it
-  (breaking).
+- ~~The breaking pull request~~ (2026-12-15; the rename was the maintainer's decision): the
+  package renamed to `dsBiomarkerClient` (`DESCRIPTION`, `.Rproj`, README, tests,
+  the examples; the function names kept), the server package in the tests
+  under its new name `dsBiomarker`, `Remotes` without `@dev`, and
+  `dry-run: false` in `release-publish.yml`. Its commit carries the
+  `BREAKING CHANGE:` footer, which lists what changed for users since 1.0.0.
 - **IFAA stays** (maintainer's decision, 2026-12-14; dropping
   `ds.microbiomeIFAA` had been proposed). The DataSHIELD copy lacks
   IFAA's phase 1 (the automatic choice of reference taxa): the reference
   taxa must be given, and the function stops without them.
-- The server package is released before the client package; then
-  `Remotes` in `DESCRIPTION` goes from
-  `nfdi4health/dsIntestinalMicrobiomics@dev` to the released package
-  (`nfdi4health/dsBiomarker`).
+- **The server package is released before the client package:** this
+  package's checks need `dsBiomarker` on the `main` branch of the server's
+  repository, so they fail until the server's 2.0.0 is out, and pass on a
+  re-run afterwards.
+- **In CI the tests fail when the server package is missing** (maintainer,
+  2026-12-15; `tests/testthat/setup.R`, environment variable `CI`).
+  Before that they were skipped, and the checks were green with nothing
+  tested: the installer accepts the `Remotes` line even when the
+  repository holds a package of another name. Outside CI (CRAN, a
+  computer without the server package) they are still skipped.
 - Afterwards the repository is renamed to `dsBiomarkerClient` (maintainer), and
   the README (badges, install lines) and the `server:` / owner references
   follow. The entry in the DataSHIELD package catalogue is the
@@ -133,7 +156,7 @@ submission:
 
 Before a real submission:
 
-- **The server package comes first:** the tests need `dsIntestinalMicrobiomics`
+- **The server package comes first:** the tests need `dsBiomarker`
   (`Suggests`, installed from GitHub through `Remotes`). CRAN only knows
   packages on CRAN or Bioconductor, so the server package must be there
   before this one, and the `Remotes` line goes then.
