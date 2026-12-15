@@ -2,7 +2,7 @@ Package: dsBiomarkerClient
 Type: Package
 Authors@R: 
     person("Florian", "Schwarz", email = "Florian.Schwarz@dife.de", role = c("aut", "cre"))
-Version: 1.0.0
+Version: 2.0.0
 License: GPL-3
 Title: DataSHIELD client side functions for biomarker analysis
 Description: Client side functions for biomarker analysis with DataSHIELD, starting with microbiome data.
