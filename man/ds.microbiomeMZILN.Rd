@@ -159,6 +159,3 @@ Microbiome Relative Abundance Data. Statistics in Biosciences 10(3): 587-608.
 
 Wu Q, Li Z. IFAA: Robust Inference for Absolute Abundance in Microbiome Analysis. R package, doi: 10.18129/B9.bioc.IFAA.
 }
-\author{
-Florian Schwarz for the German Institute of Human Nutrition
-}

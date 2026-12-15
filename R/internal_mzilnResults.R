@@ -9,7 +9,6 @@
 #' The adjustment is made per reference taxon and covariate, over the taxa of interest.
 #' @param fdrRate the false discovery rate below which an adjusted p-value counts as significant
 #' @return a data.frame with one row per taxon, reference taxon and covariate
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @noRd
 #'
 

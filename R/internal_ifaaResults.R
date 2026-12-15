@@ -15,7 +15,6 @@
 #' The adjustment is made per covariate.
 #' @param fdrRate the false discovery rate below which an adjusted p-value counts as significant
 #' @return a data.frame with one row per taxon and covariate
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @noRd
 #'
 

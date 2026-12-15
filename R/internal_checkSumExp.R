@@ -5,7 +5,6 @@
 #' @param SumExp a string character, the name of the server-side object
 #' @param datasources a list of \code{\link[DSI]{DSConnection-class}} objects obtained after login
 #' @return \code{TRUE}, invisibly
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @noRd
 #'
 

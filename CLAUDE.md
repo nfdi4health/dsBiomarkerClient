@@ -3,11 +3,11 @@
 ## What this repo is
 
 A DataSHIELD client-side package: functions for biomarker analysis, starting with microbiome data (taxa from stool samples count as biomarkers). Its counterpart is
-the server-side package `dsBiomarker` (repository `nfdi4health/dsIntestinalMicrobiomics`). Moved to `nfdi4health` on 2026-12-14.
+the server-side package `dsBiomarker` (`nfdi4health/dsBiomarker`). Moved to `nfdi4health` on 2026-12-14.
 
 **Renamed (2026-12-15):** the package is `dsBiomarkerClient` since release 2.0.0, a
 breaking release (until then `dsIntestinalMicrobiomicsClient`). The GitHub repository
-keeps its former name until the maintainer renames it. New biomarker functions (indices, further microbiome methods) are
+was renamed the same day (formerly `nfdi4health/dsIntestinalMicrobiomicsClient`); GitHub redirects the former addresses. New biomarker functions (indices, further microbiome methods) are
 proposed through `nfdi4health/datashield-function-ideas`, not planned here.
 
 ## How to work here
@@ -34,21 +34,28 @@ proposed through `nfdi4health/datashield-function-ideas`, not planned here.
   private runner repository; the roxygen and test bots are not set up
   yet (decided 2026-12-14: later).
 - **Releases** are real since 2.0.0 (`release-publish.yml`: `dry-run: false`):
-  a `dev` -> `main` pull request tags and publishes the next version. The
+  a `dev` -> `main` pull request tags and publishes the next version, and
+  `dev` is then moved forward to `main` (job `update-dev`; a pull request
+  into `dev` instead when `dev` got commits meanwhile: merge that one with
+  a merge commit). The
   CRAN step after it stays a dry run (see 3.). **The 1.x versions are not
   maintained** (maintainer, 2026-12-15): no fixes or releases for them.
 - **The server package for the tests** (`Suggests: dsBiomarker`) comes from
-  `Remotes: dsBiomarker=github::nfdi4health/dsIntestinalMicrobiomics`: the default branch `main` of the
+  `Remotes: nfdi4health/dsBiomarker`: the default branch `main` of the
   server's repository, which only holds releases (until 2.0.0 it was
   `@dev`, because what the client needed existed only there; maintainer,
   2026-12-15: the reference to `dev` goes with 2.0.0). So a change that
   needs a new server function can only pass the checks here once the
-  server package is released. The `<package>=` in front is needed while
-  the repository's name differs from the package's (the installer takes
-  the repository's name for the package's otherwise and doesn't find
-  `dsBiomarker`); `github::` keeps the line readable for the `remotes` package
-  too. Change it to `nfdi4health/dsBiomarker` once the repository is renamed,
-  and drop it once the server package is on CRAN.
+  server package is released. The installer takes the repository's name
+  for the package's: should the two ever differ again, the line needs the
+  package in front (`dsBiomarker=github::<owner>/<repository>`, as between the
+  release and the renaming of the repositories). Drop the line once the
+  server package is on CRAN.
+- **No authors in the function help** (maintainer, 2026-12-15): functions
+  carry no `@author` line. People are credited in `DESCRIPTION`
+  (`Authors@R`), and who changed what is in the commit history; the
+  lines only went out of date. Don't add them back, in new functions
+  either.
 
 ## To do
 
@@ -113,7 +120,7 @@ Cross items out when done instead of deleting them.
 - The `Time_min` column: the duration of the whole call, the same in
   every row.
 
-### 2. Release 2.0.0
+### 2. ~~Release 2.0.0~~ (released 2026-12-15)
 
 - ~~The breaking pull request~~ (2026-12-15; the rename was the maintainer's decision): the
   package renamed to `dsBiomarkerClient` (`DESCRIPTION`, `.Rproj`, README, tests,
@@ -135,9 +142,9 @@ Cross items out when done instead of deleting them.
   tested: the installer accepts the `Remotes` line even when the
   repository holds a package of another name. Outside CI (CRAN, a
   computer without the server package) they are still skipped.
-- Afterwards the repository is renamed to `dsBiomarkerClient` (maintainer), and
-  the README (badges, install lines) and the `server:` / owner references
-  follow. The entry in the DataSHIELD package catalogue is the
+- ~~Afterwards the repository is renamed to `dsBiomarkerClient`~~ (maintainer, 2026-12-15), and
+  the README (badges, install lines), the `Remotes` line and the `server:`
+  reference in `issue-triage.yml` follow. The entry in the DataSHIELD package catalogue is the
   maintainer's.
 
 ### 3. CRAN (a candidate, maintainer 2026-12-14; no date)
@@ -160,9 +167,16 @@ Before a real submission:
   (`Suggests`, installed from GitHub through `Remotes`). CRAN only knows
   packages on CRAN or Bioconductor, so the server package must be there
   before this one, and the `Remotes` line goes then.
-- **R-devel and the PDF manual** are not part of the checks yet
-  (`as-cran: true`, `r-version-list` in `r-cmd-check.yml` and
-  `release-trigger.yml`): get them green first.
+- ~~**R-devel and the PDF manual**~~ (changed 2026-12-15, user: as
+  dsAnalysis and dsSupportClient). `r-cmd-check.yml` and the check in
+  `release-trigger.yml` now check the way CRAN does: `as-cran: true` on
+  ubuntu, macOS and windows, with the released R and R-devel (R-devel
+  only weekly, by hand and in the release check; macOS with R-devel left
+  out: no binaries there). The older R (`oldrel-1`) is no longer checked.
+  macOS only by hand and in the release check (user, 2026-12-15: about
+  a quarter of the macOS jobs got no runner from GitHub, which fails the
+  run); pull requests into `dev` and the weekly run check ubuntu and
+  windows.
 - **Licence:** the open question above (IFAA's code is `GPL-2`, this
   package `GPL-3`) must be settled before a submission.
 - **`cran-comments.md`** has placeholders for the check results and test

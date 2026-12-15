@@ -15,7 +15,6 @@
 #' If the \code{datasources} argument is not specified, the default set of connections will be used: see \code{\link[DSI]{datashield.connections_default}}.
 #' @return nothing is returned to the client. The SummarizedExperiment object is assigned on the server-side under the name
 #' given in \code{newobj}.
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @export
 #' @examples
 #' \dontrun{

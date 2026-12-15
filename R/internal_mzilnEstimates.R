@@ -18,7 +18,6 @@
 #' per taxon other than the reference taxon: \code{est_save_mat}, \code{se_mat},
 #' \code{CI_low_mat}, \code{CI_up_mat} and \code{p_value_save_mat} (unadjusted).
 #' Combinations of taxon and covariate that cannot be estimated are \code{NA}.
-#' @author Florian Schwarz for the German Institute of Human Nutrition
 #' @importFrom Matrix solve crossprod diag
 #' @noRd
 #'
