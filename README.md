@@ -1,16 +1,18 @@
-# dsIntestinalMicrobiomicsClient
+# dsBiomarkerClient
 
-Client-side package for microbiome analysis in DataSHIELD.
+Client-side package for biomarker analysis in DataSHIELD, starting with microbiome data.
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/nfdi4health/dsIntestinalMicrobiomicsClient/actions/workflows/r-cmd-check.yml/badge.svg)](https://github.com/nfdi4health/dsIntestinalMicrobiomicsClient/actions/workflows/r-cmd-check.yml)
 [![codecov](https://codecov.io/gh/nfdi4health/dsIntestinalMicrobiomicsClient/graph/badge.svg)](https://codecov.io/gh/nfdi4health/dsIntestinalMicrobiomicsClient)
 <!-- badges: end -->
 
+> **Renamed with release 2.0.0:** the package was called `dsIntestinalMicrobiomicsClient` until then (its server-side package `dsIntestinalMicrobiomics`, now `dsBiomarker`). The function names are unchanged. Release 2.0.0 is a breaking release: the 1.x versions are no longer maintained. The repositories keep their former names until they are renamed, so the links and the install line below still use them.
+
 ## About DataSHIELD
 
 DataSHIELD is a software package for non-disclosive federated data analysis using a client - server function architecture. For further information, visit https://www.datashield.org. The most comprehensive packages - dsBaseClient and dsBase - can be found at https://github.com/datashield/dsBaseClient and https://github.com/datashield/dsBase, respectively.
-The dsIntestinalMicrobiomicsClient package together with the dsIntestinalMicrobiomics package (https://github.com/nfdi4health/dsIntestinalMicrobiomics) provides additional functionality for DataSHIELD.
+The dsBiomarkerClient package together with the dsBiomarker package (https://github.com/nfdi4health/dsIntestinalMicrobiomics) provides additional functionality for DataSHIELD.
 
 ## What the package offers
 
@@ -31,7 +33,7 @@ install.packages("remotes")
 remotes::install_github("nfdi4health/dsIntestinalMicrobiomicsClient")
 ```
 
-The server-side package [dsIntestinalMicrobiomics](https://github.com/nfdi4health/dsIntestinalMicrobiomics) has to be installed on every DataSHIELD server (Opal or Armadillo) of the analysis, by its administrator.
+The server-side package [dsBiomarker](https://github.com/nfdi4health/dsIntestinalMicrobiomics) has to be installed on every DataSHIELD server (Opal or Armadillo) of the analysis, by its administrator.
 
 ## Example
 
@@ -39,7 +41,7 @@ After logging in to the servers with `DSI::datashield.login()`, with the data as
 
 ```r
 library(dsBaseClient)
-library(dsIntestinalMicrobiomicsClient)
+library(dsBiomarkerClient)
 
 # data frames with the microbiome variables and the covariates
 ds.dataFrame(x = c("D$P_ACTINOBACTERIA", "D$P_BACTEROIDETES", "D$P_FIRMICUTES", "D$P_VERRUCOMICROBIA"),

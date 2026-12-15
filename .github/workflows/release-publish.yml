@@ -12,9 +12,7 @@ jobs:
       pull-requests: write
     uses: nfdi4health/datashield-workflows/.github/workflows/package-release.yml@v1
     with:
-      # Reports the next version only. Set to false with the pull request
-      # of the first real release (2.0.0, as dsBiomarkerClient).
-      dry-run: true
+      dry-run: false   # real releases (since 2.0.0)
       draft-release: false   # publish the GitHub release directly
     secrets:
       app-client-id: ${{ secrets.APP_CLIENT_ID }}
