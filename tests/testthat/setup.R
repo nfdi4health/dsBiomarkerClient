@@ -5,6 +5,14 @@ server_available <- requireNamespace("DSLite", quietly = TRUE) &&
   requireNamespace("dsBase", quietly = TRUE) &&
   requireNamespace("dsBiomarker", quietly = TRUE)
 
+# In CI the server-side package has to be there. Without it every test against
+# the servers is skipped, and the check is green although nothing was tested.
+# Elsewhere (CRAN, a computer without the server-side package) they are skipped.
+if (!server_available && identical(tolower(Sys.getenv("CI")), "true")) {
+  stop("DSLite, dsBase or dsBiomarker is not installed. In CI the tests against the servers must run, not be skipped.",
+       call. = FALSE)
+}
+
 skip_without_server <- function(){
   testthat::skip_if_not(server_available, "DSLite, dsBase or dsBiomarker is not installed")
 }

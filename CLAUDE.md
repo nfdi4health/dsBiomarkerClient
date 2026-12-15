@@ -129,6 +129,12 @@ Cross items out when done instead of deleting them.
   package's checks need `dsBiomarker` on the `main` branch of the server's
   repository, so they fail until the server's 2.0.0 is out, and pass on a
   re-run afterwards.
+- **In CI the tests fail when the server package is missing** (maintainer,
+  2026-12-15; `tests/testthat/setup.R`, environment variable `CI`).
+  Before that they were skipped, and the checks were green with nothing
+  tested: the installer accepts the `Remotes` line even when the
+  repository holds a package of another name. Outside CI (CRAN, a
+  computer without the server package) they are still skipped.
 - Afterwards the repository is renamed to `dsBiomarkerClient` (maintainer), and
   the README (badges, install lines) and the `server:` / owner references
   follow. The entry in the DataSHIELD package catalogue is the
