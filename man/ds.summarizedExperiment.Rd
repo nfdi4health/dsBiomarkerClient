@@ -89,6 +89,3 @@ created with \code{dsBaseClient::ds.dataFrame}.
 }
 
 }
-\author{
-Florian Schwarz for the German Institute of Human Nutrition
-}
