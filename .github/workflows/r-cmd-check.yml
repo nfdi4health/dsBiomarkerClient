@@ -24,6 +24,11 @@ jobs:
       # (release-trigger.yml), not on pull requests into dev.
       r-version-list: ${{ github.event_name == 'pull_request' && '["release"]' || '["release", "devel"]' }}
       as-cran: true
+      # Pull requests into dev and runs on dev test against the server
+      # package's dev branch, installed over the release that Remotes in
+      # DESCRIPTION names. The weekly run (on main) and the release check
+      # keep the release.
+      override-r-packages: ${{ (github.base_ref == 'dev' || github.ref_name == 'dev') && 'nfdi4health/dsBiomarker@dev' || '' }}
       # several systems and a first run without cache take longer than 45
       timeout-minutes: 90
       # no package binaries for R-devel on macOS: dependencies would be
