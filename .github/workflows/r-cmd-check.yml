@@ -11,8 +11,11 @@ on:
 
 jobs:
   check:
-    uses: nfdi4health/datashield-workflows/.github/workflows/r-cmd-check.yml@v1
+    uses: nfdi4health/datashield-workflows/.github/workflows/r-cmd-check.yml@agent-suggest/feat/check-override-packages
     with:
+      # Trial only: an older commit of the server package (same content as
+      # its main), to see it replace the one Remotes brings.
+      override-r-packages: 'nfdi4health/dsBiomarker@97cb52d91abdd660be23d20116250b6ce392c945'
       # The way CRAN checks (as-cran), with R release and devel (as the
       # release check).
       # ubuntu and windows on pull requests into dev and weekly; macOS only by
